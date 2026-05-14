@@ -27,19 +27,39 @@ naasco/
 
 ## Tailwind CSS Development
 
-This project uses the **Tailwind Standalone CLI**, meaning you don't need to install Node.js. All CSS processing is handled by the `tailwindcss.exe` file.
+## Standalone CLI: Use Tailwind CSS without Node.js
 
-### How to Watch for Changes
-To automatically recompile your CSS whenever you save a file, run this command in your terminal:
+This project is built using the **Tailwind CSS Standalone CLI**. This means you can develop, watch, and build your CSS **without installing Node.js, npm, or any other dependencies.**
+
+### How it works:
+1.  **Direct Execution**: We use a pre-compiled `tailwindcss.exe` binary.
+2.  **No `node_modules`**: Your project directory stays clean and lightweight.
+3.  **Portable**: You can move this project to any computer and start developing immediately just by having the executable.
+
+### How to Install tailwindcss.exe
+If you have cloned this repository and `tailwindcss.exe` is missing (as it is excluded from Git), follow these steps:
+1.  **Download**: Go to the [Tailwind CSS Releases](https://github.com/tailwindlabs/tailwindcss/releases) page.
+2.  **Select Binary**: Download the `tailwindcss-windows-x64.exe` (for Windows).
+3.  **Setup**: Place the downloaded file in the project root folder and rename it to `tailwindcss.exe`.
+
+---
+
+
+### How to use the CLI
+Now you can use it just like the npm-distributed CLI tool. Run these commands in your project root:
+
 ```powershell
+# Create a tailwind.config.js file (Optional)
+.\tailwindcss.exe init
+
+# Start a watcher to recompile on every save
 .\tailwindcss.exe -i ./assets/css/style.css -o ./assets/css/tailwind.css --watch
-```
 
-### How to Build for Production (Minify)
-To generate a minified, optimized CSS file for production, run:
-```powershell
+# Compile and minify your CSS for production
 .\tailwindcss.exe -i ./assets/css/style.css -o ./assets/css/tailwind.css --minify
 ```
+
+---
 
 ## Features
 

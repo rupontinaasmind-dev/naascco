@@ -1225,6 +1225,103 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderCancellationTable();
     }
+
+    // ==========================================
+    // Settings Page Edit Logic
+    // ==========================================
+    const $mainCard = $('#settings-main-card');
+    const $editCard = $('#settings-edit-card');
+    const $editTitle = $('#edit-card-title');
+    const $labelCurrent = $('#label-current');
+    const $labelNew = $('#label-new');
+    const $inputCurrent = $('#input-current');
+    const $inputNew = $('#input-new');
+
+    $('.edit-trigger').on('click', function() {
+        const field = $(this).data('field');
+        const value = $(this).data('value');
+
+        // Update Edit Card Content based on field
+        if ($editTitle.length) $editTitle.text('Change ' + field);
+        
+        if (field.includes('Phone') || field.includes('Number')) {
+            $labelCurrent.text('Prime Phone Number');
+            $labelNew.text('Add New Primary Phone');
+            $inputNew.attr('placeholder', '01XXXXXXXXX');
+            $('#btn-submit').text('Send OTP to current phone');
+        } else if (field === 'Email') {
+            $labelCurrent.text('Current Email');
+            $labelNew.text('New Email Address');
+            $inputNew.attr('placeholder', 'example@gmail.com');
+            $('#btn-submit').text('Update Email');
+        } else if (field === 'Company Name' || field === 'Owner Name') {
+            $labelCurrent.text('Current ' + field);
+            $labelNew.text('New ' + field);
+            $inputNew.attr('placeholder', 'Enter new ' + field.toLowerCase());
+            $('#btn-submit').text('Update ' + field);
+        } else if (field === 'Address') {
+            $labelCurrent.text('Current Address');
+            $labelNew.text('New Address');
+            $inputNew.attr('placeholder', 'Enter new address');
+            $('#btn-submit').text('Update Address');
+        }
+
+        $inputCurrent.val(value);
+        $inputNew.val('');
+
+        // Show Edit Card with Animation
+        $mainCard.css({
+            'transition': 'all 0.3s ease',
+            'opacity': '0',
+            'transform': 'translateY(-10px)'
+        });
+        
+        setTimeout(() => {
+            $mainCard.hide();
+            $editCard.show().css({
+                'display': 'block',
+                'opacity': '0',
+                'transform': 'translateY(10px)'
+            });
+            
+            // Trigger reflow
+            if ($editCard.length) $editCard[0].offsetHeight;
+            
+            $editCard.css({
+                'transition': 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                'opacity': '1',
+                'transform': 'translateY(0)'
+            });
+        }, 300);
+    });
+
+    $('#btn-back, #btn-cancel').on('click', function() {
+        if ($(this).attr('id') === 'btn-cancel' && $(this).text() === 'View Change History') {
+            // Placeholder for change history
+            return;
+        }
+        
+        $editCard.css({
+            'transition': 'all 0.3s ease',
+            'opacity': '0',
+            'transform': 'translateY(10px)'
+        });
+
+        setTimeout(() => {
+            $editCard.hide();
+            $mainCard.show().css({
+                'opacity': '0',
+                'transform': 'translateY(-10px)'
+            });
+            
+            if ($mainCard.length) $mainCard[0].offsetHeight;
+            
+            $mainCard.css({
+                'opacity': '1',
+                'transform': 'translateY(0)'
+            });
+        }, 300);
+    });
 });
 
 

@@ -3109,14 +3109,45 @@ button {
     white-space: nowrap;
 }
 
-.badge-pending { background-color: #FFFBEB; color: #D97706; }
-.badge-delivered { background-color: #ECFDF5; color: #10B981; }
-.badge-cancelled { background-color: #FEF2F2; color: #EF4444; }
-.badge-approval-pending { background-color: #EFF6FF; color: #3B82F6; }
-.badge-partly-delivered { background-color: #F5F3FF; color: #8B5CF6; }
-.badge-in-review { background-color: #FFF7ED; color: #F97316; }
-.badge-exceptional { background-color: #F8FAFC; color: #64748B; }
-.badge-assigned { background-color: #F0F9FF; color: #0284C7; }
+.badge-pending {
+    background-color: #FFFBEB;
+    color: #D97706;
+}
+
+.badge-delivered {
+    background-color: #ECFDF5;
+    color: #10B981;
+}
+
+.badge-cancelled {
+    background-color: #FEF2F2;
+    color: #EF4444;
+}
+
+.badge-approval-pending {
+    background-color: #EFF6FF;
+    color: #3B82F6;
+}
+
+.badge-partly-delivered {
+    background-color: #F5F3FF;
+    color: #8B5CF6;
+}
+
+.badge-in-review {
+    background-color: #FFF7ED;
+    color: #F97316;
+}
+
+.badge-exceptional {
+    background-color: #F8FAFC;
+    color: #64748B;
+}
+
+.badge-assigned {
+    background-color: #F0F9FF;
+    color: #0284C7;
+}
 
 /* Existing Cancellation Requests Page Styles */
 .cancellation-filter-tab {
@@ -3252,4 +3283,4 @@ button {
 
 .cancellation-table tr:last-child td {
     border-bottom: none !important;
-}
+}
