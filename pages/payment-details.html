@@ -257,7 +257,8 @@
                     <div id="payment-summary-view">
                         <!-- payment-details -->
                         <div class="payment-section mt-4">
-                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                            <div
+                                class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                                 <h2 class="text-2xl font-bold text-[#1E293B]">Payment</h2>
                                 <div class="flex flex-wrap gap-3">
                                     <button
@@ -282,7 +283,7 @@
                                             <button id="view-payments-btn"
                                                 class="px-8 py-3.5 rounded-full border border-[#003EB7] text-[#003EB7] font-bold text-sm hover:bg-[#EEF2FF] transition-all whitespace-nowrap">View
                                                 Payments</button>
-                                            <button
+                                            <button id="view-parcel-details-btn"
                                                 class="px-8 py-3.5 rounded-full bg-[#003EB7] text-white font-bold text-sm hover:bg-[#002D87] transition-all whitespace-nowrap">View
                                                 Parcel Details</button>
                                         </div>
@@ -330,20 +331,25 @@
                             </button>
                         </div>
 
-                        <div class="table-card bg-white rounded-xl md:rounded-[24px] p-4 md:p-10 border border-[#F1F5F9]">
+                        <div
+                            class="table-card bg-white rounded-xl md:rounded-[24px] p-4 md:p-10 border border-[#F1F5F9]">
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border-collapse">
                                     <thead class="bg-[var(--dashboard-bg)]">
                                         <tr>
-                                            <th class="px-6 py-5 rounded-l-xl text-[#374151] font-bold text-sm">Date</th>
+                                            <th class="px-6 py-5 rounded-l-xl text-[#374151] font-bold text-sm">Date
+                                            </th>
                                             <th class="px-6 py-5 text-[#374151] font-bold text-sm">Invoice</th>
                                             <th class="px-6 py-5 text-[#374151] font-bold text-sm">Collected Amount</th>
                                             <th class="px-6 py-5 text-[#374151] font-bold text-sm">Delivery Bill</th>
                                             <th class="px-6 py-5 text-[#374151] font-bold text-sm">Sub-Total</th>
                                             <th class="px-6 py-5 text-[#374151] font-bold text-sm">COD Charge</th>
-                                            <th class="px-6 py-5 text-[#374151] font-bold text-sm">Receivable Amount</th>
+                                            <th class="px-6 py-5 text-[#374151] font-bold text-sm">Receivable Amount
+                                            </th>
                                             <th class="px-6 py-5 text-[#374151] font-bold text-sm">Status</th>
-                                            <th class="px-6 py-5 rounded-r-xl text-[#374151] font-bold text-sm text-center">Action</th>
+                                            <th
+                                                class="px-6 py-5 rounded-r-xl text-[#374151] font-bold text-sm text-center">
+                                                Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="payment-table-body" class="divide-y divide-[var(--dashboard-bg)]">
@@ -353,8 +359,10 @@
                             </div>
 
                             <!-- Pagination -->
-                            <div class="mt-8 pt-8 border-t-2 border-[var(--dashboard-bg)] flex flex-col md:flex-row items-center justify-between gap-4">
-                                <p id="pagination-info" class="text-sm text-[#64748B] font-medium">Showing 0 to 0 of 0 entries</p>
+                            <div
+                                class="mt-8 pt-8 border-t-2 border-[var(--dashboard-bg)] flex flex-col md:flex-row items-center justify-between gap-4">
+                                <p id="pagination-info" class="text-sm text-[#64748B] font-medium">Showing 0 to 0 of 0
+                                    entries</p>
                                 <div id="pagination-controls" class="flex items-center gap-2">
                                     <!-- Controls will be injected by JS -->
                                 </div>
@@ -363,50 +371,104 @@
 
                         <!-- Back Button -->
                         <div class="mt-8">
-                            <button id="back-to-summary-btn" class="flex items-center gap-2 text-[#64748B] font-bold hover:text-[#003EB7] transition-all">
+                            <button id="back-to-summary-btn"
+                                class="flex items-center gap-2 text-[#64748B] font-bold hover:text-[#003EB7] transition-all">
                                 <i class="fas fa-arrow-left"></i>
                                 <span>Back to Summary</span>
                             </button>
                         </div>
                     </div>
+                    <!-- Parcel Details History View (Hidden by default) -->
+                    <div id="parcel-details-view" style="display: none;" class="mt-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                            <h2 class="text-2xl font-bold text-[#1E293B]">Clearable Consignments</h2>
+                            <button class="bg-[#003EB7] text-white px-8 py-2.5 rounded-full font-medium text-[14px] hover:bg-[#002D87] transition-colors shadow-sm">
+                                Print
+                            </button>
+                        </div>
+
+                        <div class="bg-white rounded-xl md:rounded-[24px] border border-[#F1F5F9] overflow-hidden shadow-sm">
+                            <div class="overflow-x-auto px-6 md:px-8 pt-6 md:pt-8 pb-6">
+                                <table id="clearable-consignments-table" class="w-full text-left border-collapse min-w-[1000px]">
+                                    <thead>
+                                        <tr class="bg-[#F8FAFC]">
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B] rounded-l-lg">Creation Date</th>
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B]">Id</th>
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B]">Invoice</th>
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B]">Customer Name</th>
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B]">Cod Amount</th>
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B]">Charge</th>
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B]">Lot</th>
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B]">Status</th>
+                                            <th class="px-6 py-4 text-[14px] font-bold text-[#1E293B] rounded-r-lg">Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Rows will be injected by main.js -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Pagination -->
+                            <div class="px-8 py-6 flex items-center justify-between border-t border-[#F1F5F9]">
+                                <div id="clearable-pagination-info" class="text-sm text-[#64748B]">
+                                    Showing <span class="font-medium">0</span> to <span class="font-medium">0</span> of
+                                    <span class="font-medium">0</span> entries
+                                </div>
+                                <div id="clearable-pagination-container" class="flex gap-2">
+                                    <!-- Controls will be injected by main.js -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Back Button -->
+                        <div class="mt-8">
+                            <button id="back-from-parcel-btn"
+                                class="flex items-center gap-2 text-[#64748B] font-bold hover:text-[#003EB7] transition-all">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Back to Summary</span>
+                            </button>
+                        </div>
+                    </div>
+
                 </div>
-    <!-- JS -->
-    <script src="../assets/js/jquery-3.7.1.min.js"></script>
-    <script src="../assets/js/main.js"></script>
+                <!-- JS -->
+                <script src="../assets/js/jquery-3.7.1.min.js"></script>
+                <script src="../assets/js/main.js"></script>
 
-    <script>
-        $(document).ready(function () {
-            // Mock Data
-            const paymentData = [
-                { date: 'May 05, 2026', invoice: '#INV-8821', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
-                { date: 'May 05, 2026', invoice: '#INV-8822', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Processing' },
-                { date: 'May 05, 2026', invoice: '#INV-8823', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Unpaid' },
-                { date: 'May 05, 2026', invoice: '#INV-8824', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
-                { date: 'May 05, 2026', invoice: '#INV-8825', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
-                { date: 'May 05, 2026', invoice: '#INV-8826', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
-                { date: 'May 05, 2026', invoice: '#INV-8827', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Processing' },
-                { date: 'May 05, 2026', invoice: '#INV-8828', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Unpaid' },
-                { date: 'May 05, 2026', invoice: '#INV-8829', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
-                { date: 'May 05, 2026', invoice: '#INV-8830', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
-                { date: 'May 06, 2026', invoice: '#INV-8831', collected: '$ 3,000', bill: '$ 70', subtotal: '$ 2,930', cod: '$ 30', receivable: '$ 2,900', status: 'Paid' },
-            ];
+                <script>
+                    $(document).ready(function () {
+                        // Mock Data
+                        const paymentData = [
+                            { date: 'May 05, 2026', invoice: '#INV-8821', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
+                            { date: 'May 05, 2026', invoice: '#INV-8822', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Processing' },
+                            { date: 'May 05, 2026', invoice: '#INV-8823', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Unpaid' },
+                            { date: 'May 05, 2026', invoice: '#INV-8824', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
+                            { date: 'May 05, 2026', invoice: '#INV-8825', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
+                            { date: 'May 05, 2026', invoice: '#INV-8826', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
+                            { date: 'May 05, 2026', invoice: '#INV-8827', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Processing' },
+                            { date: 'May 05, 2026', invoice: '#INV-8828', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Unpaid' },
+                            { date: 'May 05, 2026', invoice: '#INV-8829', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
+                            { date: 'May 05, 2026', invoice: '#INV-8830', collected: '$ 2,500', bill: '$ 60', subtotal: '$ 2,440', cod: '$ 25', receivable: '$ 2,415', status: 'Paid' },
+                            { date: 'May 06, 2026', invoice: '#INV-8831', collected: '$ 3,000', bill: '$ 70', subtotal: '$ 2,930', cod: '$ 30', receivable: '$ 2,900', status: 'Paid' },
+                        ];
 
-            let currentPage = 1;
-            const rowsPerPage = 5;
+                        let currentPage = 1;
+                        const rowsPerPage = 5;
 
-            function renderTable(page) {
-                const start = (page - 1) * rowsPerPage;
-                const end = start + rowsPerPage;
-                const paginatedData = paymentData.slice(start, end);
+                        function renderTable(page) {
+                            const start = (page - 1) * rowsPerPage;
+                            const end = start + rowsPerPage;
+                            const paginatedData = paymentData.slice(start, end);
 
-                let html = '';
-                paginatedData.forEach(item => {
-                    let statusClass = '';
-                    if (item.status === 'Paid') statusClass = 'bg-emerald-100 text-emerald-600';
-                    else if (item.status === 'Processing') statusClass = 'bg-orange-100 text-orange-600';
-                    else statusClass = 'bg-slate-100 text-slate-600';
+                            let html = '';
+                            paginatedData.forEach(item => {
+                                let statusClass = '';
+                                if (item.status === 'Paid') statusClass = 'bg-emerald-100 text-emerald-600';
+                                else if (item.status === 'Processing') statusClass = 'bg-orange-100 text-orange-600';
+                                else statusClass = 'bg-slate-100 text-slate-600';
 
-                    html += `
+                                html += `
                                     <tr>
                                         <td class="px-6 py-6 text-sm text-[#4B5563] font-medium">${item.date}</td>
                                         <td class="px-6 py-6 text-sm text-[#4B5563] font-medium">${item.invoice}</td>
@@ -423,74 +485,86 @@
                                         </td>
                                     </tr>
                                 `;
-                });
-                $('#payment-table-body').html(html);
+                            });
+                            $('#payment-table-body').html(html);
 
-                // Update pagination info
-                const showingStart = paymentData.length === 0 ? 0 : start + 1;
-                const showingEnd = Math.min(end, paymentData.length);
-                $('#pagination-info').text(`Showing ${showingStart} to ${showingEnd} of ${paymentData.length} entries`);
+                            // Update pagination info
+                            const showingStart = paymentData.length === 0 ? 0 : start + 1;
+                            const showingEnd = Math.min(end, paymentData.length);
+                            $('#pagination-info').text(`Showing ${showingStart} to ${showingEnd} of ${paymentData.length} entries`);
 
-                renderPagination();
-            }
+                            renderPagination();
+                        }
 
-            function renderPagination() {
-                const totalPages = Math.ceil(paymentData.length / rowsPerPage);
-                let html = `
+                        function renderPagination() {
+                            const totalPages = Math.ceil(paymentData.length / rowsPerPage);
+                            let html = `
                                 <button class="prev-page w-10 h-10 flex items-center justify-center rounded-lg border border-[#E2E8F0] text-[#64748B] hover:bg-slate-50 transition-all ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}">
                                     <i class="fas fa-chevron-left text-xs"></i>
                                 </button>
                             `;
 
-                for (let i = 1; i <= totalPages; i++) {
-                    html += `
+                            for (let i = 1; i <= totalPages; i++) {
+                                html += `
                                     <button class="page-num w-10 h-10 flex items-center justify-center rounded-lg ${i === currentPage ? 'bg-[#003EB7] text-white' : 'border border-[#E2E8F0] text-[#64748B] hover:bg-slate-50'} font-bold text-sm transition-all" data-page="${i}">${i}</button>
                                 `;
-                }
+                            }
 
-                html += `
+                            html += `
                                 <button class="next-page w-10 h-10 flex items-center justify-center rounded-lg border border-[#E2E8F0] text-[#64748B] hover:bg-slate-50 transition-all ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}">
                                     <i class="fas fa-chevron-right text-xs"></i>
                                 </button>
                             `;
-                $('#pagination-controls').html(html);
-            }
+                            $('#pagination-controls').html(html);
+                        }
 
-            // Event Listeners
-            $('#view-payments-btn').click(function () {
-                $('#payment-summary-view').fadeOut(300, function () {
-                    renderTable(1);
-                    $('#payment-history-view').fadeIn(300);
-                });
-            });
+                        // Event Listeners
+                        $('#view-payments-btn').click(function () {
+                            $('#payment-summary-view').fadeOut(300, function () {
+                                renderTable(1);
+                                $('#payment-history-view').fadeIn(300);
+                            });
+                        });
 
-            $('#back-to-summary-btn').click(function () {
-                $('#payment-history-view').fadeOut(300, function () {
-                    $('#payment-summary-view').fadeIn(300);
-                });
-            });
+                        $('#back-to-summary-btn').click(function () {
+                            $('#payment-history-view').fadeOut(300, function () {
+                                $('#payment-summary-view').fadeIn(300);
+                            });
+                        });
 
-            $(document).on('click', '.page-num', function () {
-                currentPage = parseInt($(this).attr('data-page'));
-                renderTable(currentPage);
-            });
+                        $('#view-parcel-details-btn').click(function () {
+                            $('#payment-summary-view').fadeOut(300, function () {
+                                $('#parcel-details-view').fadeIn(300);
+                            });
+                        });
 
-            $(document).on('click', '.prev-page', function () {
-                if (currentPage > 1) {
-                    currentPage--;
-                    renderTable(currentPage);
-                }
-            });
+                        $('#back-from-parcel-btn').click(function () {
+                            $('#parcel-details-view').fadeOut(300, function () {
+                                $('#payment-summary-view').fadeIn(300);
+                            });
+                        });
 
-            $(document).on('click', '.next-page', function () {
-                const totalPages = Math.ceil(paymentData.length / rowsPerPage);
-                if (currentPage < totalPages) {
-                    currentPage++;
-                    renderTable(currentPage);
-                }
-            });
-        });
-    </script>
+                        $(document).on('click', '.page-num', function () {
+                            currentPage = parseInt($(this).attr('data-page'));
+                            renderTable(currentPage);
+                        });
+
+                        $(document).on('click', '.prev-page', function () {
+                            if (currentPage > 1) {
+                                currentPage--;
+                                renderTable(currentPage);
+                            }
+                        });
+
+                        $(document).on('click', '.next-page', function () {
+                            const totalPages = Math.ceil(paymentData.length / rowsPerPage);
+                            if (currentPage < totalPages) {
+                                currentPage++;
+                                renderTable(currentPage);
+                            }
+                        });
+                    });
+                </script>
 </body>
 
 </html>

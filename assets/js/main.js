@@ -1,146 +1,133 @@
-document.addEventListener('DOMContentLoaded', () => {
+$(function () {
     // Chart Toggle Logic
-    const toggleBtns = document.querySelectorAll('.toggle-btn');
-    toggleBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            toggleBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+    const $toggleBtns = $('.toggle-btn');
+    $toggleBtns.on('click', function () {
+        $toggleBtns.removeClass('active');
+        $(this).addClass('active');
 
-            // In a real app, you would update the chart data here
-            console.log(`Switched to ${btn.textContent}`);
-        });
+        // In a real app, you would update the chart data here
+        console.log(`Switched to ${$(this).text()}`);
     });
 
     // Sidebar Mobile Toggle (if needed)
-    // This could be expanded to handle a hamburger menu on small screens
-    const sidebar = document.querySelector('.sidebar');
+    const $sidebar = $('.sidebar');
 
     // Smooth transitions for chart bars on load
-    const bars = document.querySelectorAll('.chart-bar');
-    bars.forEach((bar, index) => {
-        const targetHeight = bar.style.height;
-        bar.style.height = '0';
-        bar.style.transition = `height 1s cubic-bezier(0.16, 1, 0.3, 1) ${0.5 + (index * 0.1)}s`;
+    const $bars = $('.chart-bar');
+    $bars.each(function (index) {
+        const $bar = $(this);
+        const targetHeight = $bar.css('height');
+        $bar.css({
+            'height': '0',
+            'transition': `height 1s cubic-bezier(0.16, 1, 0.3, 1) ${0.5 + (index * 0.1)}s`
+        });
+
         setTimeout(() => {
-            bar.style.height = targetHeight;
+            $bar.css('height', targetHeight);
         }, 100);
     });
 
     // Count Up Animation for Stats
-    const animateValue = (obj, start, end, duration) => {
-        let startTimestamp = null;
-        const step = (timestamp) => {
-            if (!startTimestamp) startTimestamp = timestamp;
-            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-            const value = Math.floor(progress * (end - start) + start);
+    $('.stat-value').each(function () {
+        const $this = $(this);
+        const text = $this.text();
+        const target = parseInt(text.replace(/[^0-9]/g, ''));
+        const prefix = text.includes('$') ? '$' : '';
+        const suffix = text.includes('%') ? '%' : '';
 
-            // Handle currency or percentage symbols if needed
-            if (obj.innerText.includes('$')) {
-                obj.innerText = `$${value.toLocaleString()}`;
-            } else if (obj.innerText.includes('%')) {
-                obj.innerText = `${value}%`;
-            } else {
-                obj.innerText = value.toLocaleString();
+        $({ countNum: 0 }).animate({ countNum: target }, {
+            duration: 2000,
+            easing: 'swing',
+            step: function () {
+                $this.text(prefix + Math.floor(this.countNum).toLocaleString() + suffix);
+            },
+            complete: function () {
+                $this.text(prefix + target.toLocaleString() + suffix);
             }
-
-            if (progress < 1) {
-                window.requestAnimationFrame(step);
-            }
-        };
-        window.requestAnimationFrame(step);
-    };
-
-    const statValues = document.querySelectorAll('.stat-value');
-    statValues.forEach(val => {
-        const target = parseInt(val.innerText.replace(/[^0-9]/g, ''));
-        animateValue(val, 0, target, 2000);
+        });
     });
 
     // Sidebar Scrollbar Enhancement
-    const navMenu = document.querySelector('.nav-menu');
+    const $navMenu = $('.nav-menu');
     let scrollTimeout;
 
-    if (navMenu) {
-        navMenu.addEventListener('scroll', () => {
-            navMenu.classList.add('is-scrolling');
+    if ($navMenu.length) {
+        $navMenu.on('scroll', () => {
+            $navMenu.addClass('is-scrolling');
 
             // Clear the timeout if it exists
             clearTimeout(scrollTimeout);
 
             // Remove the class after a short delay of no scrolling
             scrollTimeout = setTimeout(() => {
-                navMenu.classList.remove('is-scrolling');
+                $navMenu.removeClass('is-scrolling');
             }, 1000);
         });
     }
 
     // Sidebar Toggle Logic
-    const sidebarToggle = document.getElementById('sidebar-toggle');
-    const mainContent = document.querySelector('.main-content');
+    const $sidebarToggle = $('#sidebar-toggle');
+    const $mainContent = $('.main-content');
 
-    if (sidebarToggle && sidebar && mainContent) {
-        sidebarToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('collapsed');
-            mainContent.classList.toggle('sidebar-collapsed');
+    if ($sidebarToggle.length && $sidebar.length && $mainContent.length) {
+        $sidebarToggle.on('click', () => {
+            $sidebar.toggleClass('collapsed');
+            $mainContent.toggleClass('sidebar-collapsed');
 
             // Update toggle icon
-            const icon = sidebarToggle.querySelector('i');
-            if (sidebar.classList.contains('collapsed')) {
-                icon.classList.remove('fa-chevron-left');
-                icon.classList.add('fa-chevron-right');
+            const $icon = $sidebarToggle.find('i');
+            if ($sidebar.hasClass('collapsed')) {
+                $icon.removeClass('fa-chevron-left').addClass('fa-chevron-right');
             } else {
-                icon.classList.remove('fa-chevron-right');
-                icon.classList.add('fa-chevron-left');
+                $icon.removeClass('fa-chevron-right').addClass('fa-chevron-left');
             }
         });
     }
 
     // Mobile Sidebar Toggle
-    const mobileSidebarToggle = document.getElementById('mobile-sidebar-toggle');
-    const sidebarClose = document.getElementById('sidebar-close');
-    const body = document.querySelector('body');
+    const $mobileSidebarToggle = $('#mobile-sidebar-toggle');
+    const $sidebarClose = $('#sidebar-close');
+    const $body = $('body');
 
     // Create overlay if it doesn't exist
-    let overlay = document.querySelector('.sidebar-overlay');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.className = 'sidebar-overlay';
-        document.querySelector('.body-wrap').appendChild(overlay);
+    let $overlay = $('.sidebar-overlay');
+    if (!$overlay.length) {
+        $overlay = $('<div class="sidebar-overlay"></div>');
+        $('.body-wrap').append($overlay);
     }
 
-    if (mobileSidebarToggle && sidebar) {
-        mobileSidebarToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('active');
-            body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+    if ($mobileSidebarToggle.length && $sidebar.length) {
+        $mobileSidebarToggle.on('click', () => {
+            $sidebar.toggleClass('open');
+            $overlay.toggleClass('active');
+            $body.css('overflow', $sidebar.hasClass('open') ? 'hidden' : '');
         });
 
         const closeSidebar = () => {
-            sidebar.classList.remove('open');
-            overlay.classList.remove('active');
-            body.style.overflow = '';
+            $sidebar.removeClass('open');
+            $overlay.removeClass('active');
+            $body.css('overflow', '');
         };
 
-        overlay.addEventListener('click', closeSidebar);
-        if (sidebarClose) {
-            sidebarClose.addEventListener('click', closeSidebar);
+        $overlay.on('click', closeSidebar);
+        if ($sidebarClose.length) {
+            $sidebarClose.on('click', closeSidebar);
         }
     }
 
     // Header Sticky Enhancement
-    const topBar = document.querySelector('.top-bar');
-    if (topBar) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 24) {
-                topBar.classList.add('is-stuck');
+    const $topBar = $('.top-bar');
+    if ($topBar.length) {
+        $(window).on('scroll', () => {
+            if ($(window).scrollTop() > 24) {
+                $topBar.addClass('is-stuck');
             } else {
-                topBar.classList.remove('is-stuck');
+                $topBar.removeClass('is-stuck');
             }
         });
     }
 
     // jQuery for Parcels Page
-    $(document).ready(function () {
         if ($('.parcels-details-wrap').length) {
             const totalPages = 10;
             let currentPage = 1;
@@ -149,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const $container = $('.pagination-controls .flex.items-center.gap-2');
                 $container.empty();
                 const totalPages = 10;
-                const isMobile = window.innerWidth < 475;
+                const isMobile = $(window).width() < 475;
 
                 // Show current page
                 $container.append(`<button class="pagination-circle-btn active">${activePage}</button>`);
@@ -334,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // ==========================================
         // All Parcel Page Logic
         // ==========================================
-        if (document.querySelector('.consignments-table')) {
+        if ($('.consignments-table').length) {
             // Large Sample Dataset (50 entries)
             const allParcels = [];
             const statuses = ['Pending', 'Delivered', 'Cancelled', 'Approval Pending', 'Partly Delivered', 'In Review', 'Exceptional'];
@@ -358,8 +345,8 @@ document.addEventListener('DOMContentLoaded', () => {
             let isDateSorted = false;
 
             const renderTable = () => {
-                const tbody = document.querySelector('.consignments-table tbody');
-                if (!tbody) {
+                const $tbody = $('.consignments-table tbody');
+                if (!$tbody.length) {
                     console.error('Parcel table tbody not found');
                     return;
                 }
@@ -368,9 +355,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const endIndex = startIndex + rowsPerPage;
                 const paginatedItems = filteredParcels.slice(startIndex, endIndex);
 
-                tbody.innerHTML = '';
+                $tbody.empty();
 
-                paginatedItems.forEach(item => {
+                $.each(paginatedItems, function(index, item) {
                     const row = `
                         <tr>
                             <td>${item.sl}</td>
@@ -387,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </td>
                         </tr>
                     `;
-                    tbody.innerHTML += row;
+                    $tbody.append(row);
                 });
 
                 updatePaginationInfo();
@@ -399,66 +386,66 @@ document.addEventListener('DOMContentLoaded', () => {
                 const endIndex = Math.min(currentPage * rowsPerPage, filteredParcels.length);
                 const total = filteredParcels.length;
 
-                const infoElement = document.getElementById('pagination-info');
-                if (infoElement) {
-                    infoElement.innerHTML = total > 0 ? `Showing <span class="font-medium">${startIndex}</span> to <span class="font-medium">${endIndex}</span> of <span class="font-medium">${total}</span> entries` : 'No entries found';
+                const $infoElement = $('#pagination-info');
+                if ($infoElement.length) {
+                    $infoElement.html(total > 0 ? `Showing <span class="font-medium">${startIndex}</span> to <span class="font-medium">${endIndex}</span> of <span class="font-medium">${total}</span> entries` : 'No entries found');
                 }
             };
 
             const renderPaginationButtons = () => {
                 const totalPages = Math.ceil(filteredParcels.length / rowsPerPage);
-                const paginationContainer = document.getElementById('pagination-container');
-                if (!paginationContainer) return;
+                const $paginationContainer = $('#pagination-container');
+                if (!$paginationContainer.length) return;
 
-                paginationContainer.innerHTML = '';
+                $paginationContainer.empty();
 
                 if (totalPages <= 1) return;
 
                 // Previous Button
-                const prevBtn = document.createElement('button');
-                prevBtn.className = `pagination-btn ${currentPage === 1 ? 'disabled' : ''}`;
-                prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
-                prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderTable(); } };
-                paginationContainer.appendChild(prevBtn);
+                const $prevBtn = $('<button></button>');
+                $prevBtn.addClass(`pagination-btn ${currentPage === 1 ? 'disabled' : ''}`);
+                $prevBtn.html('<i class="fas fa-chevron-left"></i>');
+                $prevBtn.on('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
+                $paginationContainer.append($prevBtn);
 
                 // Sliding Window Pagination (1 2 ... Last)
                 const range = 1;
                 for (let i = 1; i <= totalPages; i++) {
                     if (i === 1 || i === totalPages || (i >= currentPage - range && i <= currentPage + range)) {
-                        const pageBtn = document.createElement('button');
-                        pageBtn.className = `pagination-btn ${currentPage === i ? 'active' : ''}`;
-                        pageBtn.innerText = i;
-                        pageBtn.onclick = () => { currentPage = i; renderTable(); };
-                        paginationContainer.appendChild(pageBtn);
+                        const $pageBtn = $('<button></button>');
+                        $pageBtn.addClass(`pagination-btn ${currentPage === i ? 'active' : ''}`);
+                        $pageBtn.text(i);
+                        $pageBtn.on('click', () => { currentPage = i; renderTable(); });
+                        $paginationContainer.append($pageBtn);
                     } else if (i === currentPage - range - 1 || i === currentPage + range + 1) {
-                        const dots = document.createElement('span');
-                        dots.className = 'px-2 self-center text-gray-400';
-                        dots.innerText = '...';
-                        paginationContainer.appendChild(dots);
+                        const $dots = $('<span></span>');
+                        $dots.addClass('px-2 self-center text-gray-400');
+                        $dots.text('...');
+                        $paginationContainer.append($dots);
                     }
                 }
 
                 // Next Button
-                const nextBtn = document.createElement('button');
-                nextBtn.className = `pagination-btn ${currentPage === totalPages ? 'disabled' : ''}`;
-                nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
-                nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderTable(); } };
-                paginationContainer.appendChild(nextBtn);
+                const $nextBtn = $('<button></button>');
+                $nextBtn.addClass(`pagination-btn ${currentPage === totalPages ? 'disabled' : ''}`);
+                $nextBtn.html('<i class="fas fa-chevron-right"></i>');
+                $nextBtn.on('click', () => { if (currentPage < totalPages) { currentPage++; renderTable(); } });
+                $paginationContainer.append($nextBtn);
             };
 
             // Filter & Sort Events
             const renderSummaryView = () => {
-                const dashboardBody = document.querySelector('.dashboard-container');
-                if (!dashboardBody) return;
+                const $dashboardBody = $('.dashboard-container');
+                if (!$dashboardBody.length) return;
 
                 // Store original content
                 if (!window.originalDashboardContent) {
-                    window.originalDashboardContent = dashboardBody.innerHTML;
+                    window.originalDashboardContent = $dashboardBody.html();
                 }
 
                 // Group parcels by date dynamically from the table data
                 const grouped = {};
-                allParcels.forEach(p => {
+                $.each(allParcels, function(index, p) {
                     grouped[p.date] = (grouped[p.date] || 0) + 1;
                 });
 
@@ -470,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 let tableRows = '';
-                sortedDates.forEach(date => {
+                $.each(sortedDates, function(index, date) {
                     tableRows += `
                         <tr>
                             <td>${date}</td>
@@ -480,7 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 });
 
-                dashboardBody.innerHTML = `
+                $dashboardBody.html(`
                     <div class="summary-view-header">
                         <h2>List By Date</h2>
                         <button class="btn-all-consignments" onclick="window.restoreDashboard()">All Consignments</button>
@@ -501,25 +488,23 @@ document.addEventListener('DOMContentLoaded', () => {
                             </table>
                         </div>
                     </div>
-                `;
+                `);
             };
 
             window.restoreDashboard = () => {
-                const dashboardBody = document.querySelector('.dashboard-container');
+                const $dashboardBody = $('.dashboard-container');
                 if (window.originalDashboardContent) {
-                    dashboardBody.innerHTML = window.originalDashboardContent;
+                    $dashboardBody.html(window.originalDashboardContent);
                     initParcelTable();
                 }
             };
 
             const initParcelTable = () => {
-                const filterContainer = document.querySelector('.filter-tabs');
-                if (filterContainer && !filterContainer.dataset.listenerAdded) {
-                    filterContainer.addEventListener('click', (e) => {
-                        const tab = e.target.closest('.filter-tab');
-                        if (!tab) return;
-
-                        const filter = tab.innerText.trim();
+                const $filterContainer = $('.filter-tabs');
+                if ($filterContainer.length && !$filterContainer.data('listenerAdded')) {
+                    $filterContainer.on('click', '.filter-tab', function() {
+                        const $tab = $(this);
+                        const filter = $tab.text().trim();
 
                         if (filter === 'List by Date') {
                             renderSummaryView();
@@ -527,8 +512,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
 
                         // Update active state
-                        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-                        tab.classList.add('active');
+                        $('.filter-tab').removeClass('active');
+                        $tab.addClass('active');
 
                         // Filter data
                         if (filter === 'All') {
@@ -541,7 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         currentPage = 1;
                         renderTable();
                     });
-                    filterContainer.dataset.listenerAdded = 'true';
+                    $filterContainer.data('listenerAdded', 'true');
                 }
 
                 renderTable();
@@ -552,27 +537,136 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // ==========================================
+        // Clearable Consignments Pagination Logic
+        // ==========================================
+        const $clearableTable = $('#clearable-consignments-table');
+        if ($clearableTable.length) {
+            // Sample Data based on UI
+            const clearableData = [];
+            const statuses = [
+                { text: 'Delivered', class: 'bg-[#D1FAE5] text-[#059669]' },
+                { text: 'Pending', class: 'bg-[#FFEDD5] text-[#D97706]' },
+                { text: 'Returned', class: 'bg-[#FEE2E2] text-[#DC2626]' }
+            ];
+
+            // Generating 45 dummy items to simulate pagination
+            for (let i = 1; i <= 45; i++) {
+                const statusObj = statuses[i % 3];
+                const isDelivered = statusObj.text === 'Delivered';
+                clearableData.push({
+                    date: `May ${(Math.floor(Math.random() * 28) + 1).toString().padStart(2, '0')}, 2026`,
+                    id: `#${Math.floor(1000 + Math.random() * 9000)}`,
+                    invoice: `INV-${9000 + i}`,
+                    customer: i % 2 === 0 ? 'Ariful Islam' : 'Sadia Akter',
+                    amount: '$ 3,500',
+                    charge: '$ 60',
+                    lot: `L-${(80 + (i % 5)).toString().padStart(3, '0')}`,
+                    status: statusObj.text,
+                    statusClass: statusObj.class,
+                    notes: isDelivered ? 'No issues' : (statusObj.text === 'Pending' ? 'Call before d...' : 'Refused by c...')
+                });
+            }
+
+            let clearableCurrentPage = 1;
+            const clearableRowsPerPage = 15;
+
+            const renderClearableTable = () => {
+                const $tbody = $clearableTable.find('tbody');
+                $tbody.empty();
+
+                const startIndex = (clearableCurrentPage - 1) * clearableRowsPerPage;
+                const endIndex = startIndex + clearableRowsPerPage;
+                const paginatedItems = clearableData.slice(startIndex, endIndex);
+
+                $.each(paginatedItems, function(index, item) {
+                    const row = `
+                        <tr class="border-b border-[#F1F5F9] hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-5 text-[14px] font-medium text-[#64748B] whitespace-nowrap">${item.date}</td>
+                            <td class="px-6 py-5 text-[14px] font-medium text-[#64748B] whitespace-nowrap">${item.id}</td>
+                            <td class="px-6 py-5 text-[14px] font-medium text-[#64748B] whitespace-nowrap">${item.invoice}</td>
+                            <td class="px-6 py-5 text-[14px] font-medium text-[#64748B] whitespace-nowrap">${item.customer}</td>
+                            <td class="px-6 py-5 text-[14px] font-medium text-[#64748B] whitespace-nowrap">${item.amount}</td>
+                            <td class="px-6 py-5 text-[14px] font-medium text-[#64748B] whitespace-nowrap">${item.charge}</td>
+                            <td class="px-6 py-5 text-[14px] font-medium text-[#64748B] whitespace-nowrap">${item.lot}</td>
+                            <td class="px-6 py-5 whitespace-nowrap">
+                                <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full ${item.statusClass} text-[13px] font-medium min-w-[86px]">${item.status}</span>
+                            </td>
+                            <td class="px-6 py-5 text-[14px] font-medium text-[#64748B] whitespace-nowrap">${item.notes}</td>
+                        </tr>
+                    `;
+                    $tbody.append(row);
+                });
+
+                // Update Info
+                const $infoElement = $('#clearable-pagination-info');
+                if ($infoElement.length) {
+                    $infoElement.html(`Showing <span class="font-medium">${startIndex + 1}</span> to <span class="font-medium">${Math.min(endIndex, clearableData.length)}</span> of <span class="font-medium">${clearableData.length}</span> entries`);
+                }
+
+                renderClearablePaginationButtons();
+            };
+
+            const renderClearablePaginationButtons = () => {
+                const totalPages = Math.ceil(clearableData.length / clearableRowsPerPage);
+                const $paginationContainer = $('#clearable-pagination-container');
+                if (!$paginationContainer.length) return;
+
+                $paginationContainer.empty();
+
+                if (totalPages <= 1) return;
+
+                // Previous Button
+                const $prevBtn = $('<button></button>');
+                $prevBtn.addClass(`pagination-btn ${clearableCurrentPage === 1 ? 'disabled' : ''}`);
+                $prevBtn.html('<i class="fas fa-chevron-left"></i>');
+                $prevBtn.on('click', () => { if (clearableCurrentPage > 1) { clearableCurrentPage--; renderClearableTable(); } });
+                $paginationContainer.append($prevBtn);
+
+                // Sliding Window Pagination
+                const range = 1;
+                for (let i = 1; i <= totalPages; i++) {
+                    if (i === 1 || i === totalPages || (i >= clearableCurrentPage - range && i <= clearableCurrentPage + range)) {
+                        const $pageBtn = $('<button></button>');
+                        $pageBtn.addClass(`pagination-btn ${clearableCurrentPage === i ? 'active' : ''}`);
+                        $pageBtn.text(i);
+                        $pageBtn.on('click', () => { clearableCurrentPage = i; renderClearableTable(); });
+                        $paginationContainer.append($pageBtn);
+                    } else if (i === clearableCurrentPage - range - 1 || i === clearableCurrentPage + range + 1) {
+                        const $dots = $('<span></span>');
+                        $dots.addClass('px-2 self-center text-gray-400');
+                        $dots.text('...');
+                        $paginationContainer.append($dots);
+                    }
+                }
+
+                // Next Button
+                const $nextBtn = $('<button></button>');
+                $nextBtn.addClass(`pagination-btn ${clearableCurrentPage === totalPages ? 'disabled' : ''}`);
+                $nextBtn.html('<i class="fas fa-chevron-right"></i>');
+                $nextBtn.on('click', () => { if (clearableCurrentPage < totalPages) { clearableCurrentPage++; renderClearableTable(); } });
+                $paginationContainer.append($nextBtn);
+            };
+
+            // Initialize
+            renderClearableTable();
+        }
+
+        // ==========================================
         // Create Parcel Form Logic
         // ==========================================
-        const serviceTabs = document.querySelectorAll('.dashboard-container .bg-white.rounded-2xl button');
-        if (serviceTabs.length > 0) {
-            serviceTabs.forEach(tab => {
-                tab.addEventListener('click', () => {
-                    serviceTabs.forEach(t => {
-                        t.classList.remove('bg-[#003EB7]', 'text-white', 'shadow-lg', 'shadow-blue-100');
-                        t.classList.add('text-[#64748B]', 'hover:bg-slate-50');
-                    });
-                    tab.classList.add('bg-[#003EB7]', 'text-white', 'shadow-lg', 'shadow-blue-100');
-                    tab.classList.remove('text-[#64748B]', 'hover:bg-slate-50');
-                });
+        const $serviceTabs = $('.dashboard-container .bg-white.rounded-2xl button');
+        if ($serviceTabs.length > 0) {
+            $serviceTabs.on('click', function () {
+                $serviceTabs.removeClass('bg-[#003EB7] text-white shadow-lg shadow-blue-100').addClass('text-[#64748B] hover:bg-slate-50');
+                $(this).addClass('bg-[#003EB7] text-white shadow-lg shadow-blue-100').removeClass('text-[#64748B] hover:bg-slate-50');
             });
         }
 
         // ==========================================
         // Pickup Request Page Logic
         // ==========================================
-        const pickupTable = document.querySelector('.pickup-table');
-        if (pickupTable) {
+        const $pickupTable = $('.pickup-table');
+        if ($pickupTable.length) {
             const pickupData = [
                 { sl: '01', date: '05-03-2026', address: 'Dhanmondi 27, Dhaka', status: 'Pending', rider: 'Not Assigned' },
                 { sl: '02', date: '05-01-2026', address: 'Uttara Sector 10, Dhaka', status: 'Assigned', rider: 'Rakib Hasan' },
@@ -599,18 +693,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const pickupRowsPerPage = 10;
 
             const renderPickupTable = () => {
-                const tbody = pickupTable.querySelector('tbody');
-                tbody.innerHTML = '';
+                const $tbody = $pickupTable.find('tbody');
+                $tbody.empty();
 
                 const start = (currentPickupPage - 1) * pickupRowsPerPage;
                 const end = start + pickupRowsPerPage;
                 const paginatedData = pickupData.slice(start, end);
 
-                paginatedData.forEach((item, index) => {
-                    const tr = document.createElement('tr');
-                    if (index < paginatedData.length - 1) tr.className = 'border-b border-[#F1F5F9]';
+                $.each(paginatedData, function(index, item) {
+                    const $tr = $('<tr></tr>');
+                    if (index < paginatedData.length - 1) $tr.addClass('border-b border-[#F1F5F9]');
 
-                    tr.innerHTML = `
+                    $tr.html(`
                         <td class="px-6 py-6 text-gray-medium">${item.sl}</td>
                         <td class="px-6 py-6 text-gray-medium">${item.date}</td>
                         <td class="px-6 py-6 text-dark-contrast">${item.address}</td>
@@ -618,56 +712,56 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="badge badge-${item.status.toLowerCase()}">${item.status}</span>
                         </td>
                         <td class="px-6 py-6 ${item.rider === 'Not Assigned' ? 'text-gray-medium' : 'text-dark-contrast'}">${item.rider}</td>
-                    `;
-                    tbody.appendChild(tr);
+                    `);
+                    $tbody.append($tr);
                 });
 
                 // Update Info
-                const info = document.getElementById('track-pagination-info');
-                if (info) {
-                    info.innerHTML = `Showing <span class="font-medium">${start + 1}</span> to <span class="font-medium">${Math.min(end, pickupData.length)}</span> of <span class="font-medium">${pickupData.length}</span> entries`;
+                const $info = $('#track-pagination-info');
+                if ($info.length) {
+                    $info.html(`Showing <span class="font-medium">${start + 1}</span> to <span class="font-medium">${Math.min(end, pickupData.length)}</span> of <span class="font-medium">${pickupData.length}</span> entries`);
                 }
 
                 renderPickupPagination();
             };
 
             const renderPickupPagination = () => {
-                const container = document.getElementById('track-pagination-container');
-                if (!container) return;
-                container.innerHTML = '';
+                const $container = $('#track-pagination-container');
+                if (!$container.length) return;
+                $container.empty();
 
                 const totalPages = Math.ceil(pickupData.length / pickupRowsPerPage);
                 if (totalPages <= 1) return;
 
                 // Prev
-                const prevBtn = document.createElement('button');
-                prevBtn.className = `pagination-btn ${currentPickupPage === 1 ? 'disabled' : ''}`;
-                prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
-                prevBtn.onclick = () => { if (currentPickupPage > 1) { currentPickupPage--; renderPickupTable(); } };
-                container.appendChild(prevBtn);
+                const $prevBtn = $('<button></button>');
+                $prevBtn.addClass(`pagination-btn ${currentPickupPage === 1 ? 'disabled' : ''}`);
+                $prevBtn.html('<i class="fas fa-chevron-left"></i>');
+                $prevBtn.on('click', () => { if (currentPickupPage > 1) { currentPickupPage--; renderPickupTable(); } });
+                $container.append($prevBtn);
 
                 // Pages
                 for (let i = 1; i <= totalPages; i++) {
                     if (i === 1 || i === totalPages || (i >= currentPickupPage - 1 && i <= currentPickupPage + 1)) {
-                        const btn = document.createElement('button');
-                        btn.className = `pagination-btn ${currentPickupPage === i ? 'active' : ''}`;
-                        btn.innerText = i;
-                        btn.onclick = () => { currentPickupPage = i; renderPickupTable(); };
-                        container.appendChild(btn);
+                        const $btn = $('<button></button>');
+                        $btn.addClass(`pagination-btn ${currentPickupPage === i ? 'active' : ''}`);
+                        $btn.text(i);
+                        $btn.on('click', () => { currentPickupPage = i; renderPickupTable(); });
+                        $container.append($btn);
                     } else if (i === currentPickupPage - 2 || i === currentPickupPage + 2) {
-                        const dots = document.createElement('span');
-                        dots.className = 'px-2 self-center text-gray-400';
-                        dots.innerText = '...';
-                        container.appendChild(dots);
+                        const $dots = $('<span></span>');
+                        $dots.addClass('px-2 self-center text-gray-400');
+                        $dots.text('...');
+                        $container.append($dots);
                     }
                 }
 
                 // Next
-                const nextBtn = document.createElement('button');
-                nextBtn.className = `pagination-btn ${currentPickupPage === totalPages ? 'disabled' : ''}`;
-                nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
-                nextBtn.onclick = () => { if (currentPickupPage < totalPages) { currentPickupPage++; renderPickupTable(); } };
-                container.appendChild(nextBtn);
+                const $nextBtn = $('<button></button>');
+                $nextBtn.addClass(`pagination-btn ${currentPickupPage === totalPages ? 'disabled' : ''}`);
+                $nextBtn.html('<i class="fas fa-chevron-right"></i>');
+                $nextBtn.on('click', () => { if (currentPickupPage < totalPages) { currentPickupPage++; renderPickupTable(); } });
+                $container.append($nextBtn);
             };
 
             renderPickupTable();
@@ -676,8 +770,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // ==========================================
         // Moderator Page Logic
         // ==========================================
-        const moderatorTable = document.querySelector('.moderator-table');
-        if (moderatorTable) {
+        const $moderatorTable = $('.moderator-table');
+        if ($moderatorTable.length) {
             const moderatorData = [
                 { id: 'MOD1001', name: 'Rahim Uddin', email: 'rahim@comp...', phone: '01711123456', date: '2026-04-20', status: 'Active', permission: 'Full Access' },
                 { id: 'MOD1002', name: 'Nusrat Jahan', email: 'nusrat@comp...', phone: '01822234567', date: '2026-04-22', status: 'Inactive', permission: 'Order Management' },
@@ -705,18 +799,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const modRowsPerPage = 8;
 
             const renderModeratorTable = () => {
-                const tbody = moderatorTable.querySelector('tbody');
-                tbody.innerHTML = '';
+                const $tbody = $moderatorTable.find('tbody');
+                $tbody.empty();
 
                 const start = (currentModPage - 1) * modRowsPerPage;
                 const end = start + modRowsPerPage;
                 const paginatedData = moderatorData.slice(start, end);
 
-                paginatedData.forEach((item, index) => {
-                    const tr = document.createElement('tr');
-                    if (index < paginatedData.length - 1) tr.className = 'border-b border-[#F1F5F9]';
+                $.each(paginatedData, function(index, item) {
+                    const $tr = $('<tr></tr>');
+                    if (index < paginatedData.length - 1) $tr.addClass('border-b border-[#F1F5F9]');
 
-                    tr.innerHTML = `
+                    $tr.html(`
                         <td class="px-6 py-6 text-gray-medium">${item.id}</td>
                         <td class="px-6 py-6 text-dark-contrast font-medium">${item.name}</td>
                         <td class="px-6 py-6 text-gray-medium">${item.email}</td>
@@ -735,85 +829,84 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </svg>
                             </button>
                         </td>
-                    `;
-                    tbody.appendChild(tr);
+                    `);
+                    $tbody.append($tr);
 
                     // Add Event Listener to Edit Button
-                    const editBtn = tr.querySelector('.edit-moderator-btn');
-                    editBtn.addEventListener('click', () => {
-                        listView.style.display = 'none';
-                        addView.style.display = 'block';
+                    $tr.find('.edit-moderator-btn').on('click', () => {
+                        $listView.hide();
+                        $addView.show();
                     });
                 });
 
                 // Update Info
-                const info = document.getElementById('pagination-info');
-                if (info) {
-                    info.innerHTML = `Showing <span class="font-medium">${start + 1}</span> to <span class="font-medium">${Math.min(end, moderatorData.length)}</span> of <span class="font-medium">${moderatorData.length}</span> entries`;
+                const $info = $('#pagination-info');
+                if ($info.length) {
+                    $info.html(`Showing <span class="font-medium">${start + 1}</span> to <span class="font-medium">${Math.min(end, moderatorData.length)}</span> of <span class="font-medium">${moderatorData.length}</span> entries`);
                 }
 
                 renderModPagination();
             };
 
             const renderModPagination = () => {
-                const container = document.getElementById('pagination-container');
-                if (!container) return;
-                container.innerHTML = '';
+                const $container = $('#pagination-container');
+                if (!$container.length) return;
+                $container.empty();
 
                 const totalPages = Math.ceil(moderatorData.length / modRowsPerPage);
                 if (totalPages <= 1) return;
 
                 // Prev
-                const prevBtn = document.createElement('button');
-                prevBtn.className = `pagination-btn ${currentModPage === 1 ? 'disabled' : ''}`;
-                prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
-                prevBtn.onclick = () => { if (currentModPage > 1) { currentModPage--; renderModeratorTable(); } };
-                container.appendChild(prevBtn);
+                const $prevBtn = $('<button></button>');
+                $prevBtn.addClass(`pagination-btn ${currentModPage === 1 ? 'disabled' : ''}`);
+                $prevBtn.html('<i class="fas fa-chevron-left"></i>');
+                $prevBtn.on('click', () => { if (currentModPage > 1) { currentModPage--; renderModeratorTable(); } });
+                $container.append($prevBtn);
 
                 // Pages
                 for (let i = 1; i <= totalPages; i++) {
                     if (i === 1 || i === totalPages || (i >= currentModPage - 1 && i <= currentModPage + 1)) {
-                        const btn = document.createElement('button');
-                        btn.className = `pagination-btn ${currentModPage === i ? 'active' : ''}`;
-                        btn.innerText = i;
-                        btn.onclick = () => { currentModPage = i; renderModeratorTable(); };
-                        container.appendChild(btn);
+                        const $btn = $('<button></button>');
+                        $btn.addClass(`pagination-btn ${currentModPage === i ? 'active' : ''}`);
+                        $btn.text(i);
+                        $btn.on('click', () => { currentModPage = i; renderModeratorTable(); });
+                        $container.append($btn);
                     } else if (i === currentModPage - 2 || i === currentModPage + 2) {
-                        const dots = document.createElement('span');
-                        dots.className = 'px-2 self-center text-gray-400';
-                        dots.innerText = '...';
-                        container.appendChild(dots);
+                        const $dots = $('<span></span>');
+                        $dots.addClass('px-2 self-center text-gray-400');
+                        $dots.text('...');
+                        $container.append($dots);
                     }
                 }
 
                 // Next
-                const nextBtn = document.createElement('button');
-                nextBtn.className = `pagination-btn ${currentModPage === totalPages ? 'disabled' : ''}`;
-                nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
-                nextBtn.onclick = () => { if (currentModPage < totalPages) { currentModPage++; renderModeratorTable(); } };
-                container.appendChild(nextBtn);
+                const $nextBtn = $('<button></button>');
+                $nextBtn.addClass(`pagination-btn ${currentModPage === totalPages ? 'disabled' : ''}`);
+                $nextBtn.html('<i class="fas fa-chevron-right"></i>');
+                $nextBtn.on('click', () => { if (currentModPage < totalPages) { currentModPage++; renderModeratorTable(); } });
+                $container.append($nextBtn);
             };
 
             // View Switching Logic
-            const listView = document.getElementById('moderator-list');
-            const addView = document.getElementById('add-moderator');
-            const showAddBtn = document.getElementById('show-add-moderator');
+            const $listView = $('#moderator-list');
+            const $addView = $('#add-moderator');
+            const $showAddBtn = $('#show-add-moderator');
 
-            if (showAddBtn) {
-                showAddBtn.addEventListener('click', () => {
-                    listView.style.display = 'none';
-                    addView.style.display = 'block';
+            if ($showAddBtn.length) {
+                $showAddBtn.on('click', () => {
+                    $listView.hide();
+                    $addView.show();
                 });
             }
 
             // Add Moderator Form Mock Logic
-            const addModForm = document.getElementById('add-moderator-form');
-            if (addModForm) {
-                addModForm.addEventListener('submit', (e) => {
+            const $addModForm = $('#add-moderator-form');
+            if ($addModForm.length) {
+                $addModForm.on('submit', (e) => {
                     e.preventDefault();
                     alert('Moderator added successfully!');
-                    addView.style.display = 'none';
-                    listView.style.display = 'block';
+                    $addView.hide();
+                    $listView.show();
                 });
             }
 
@@ -823,47 +916,41 @@ document.addEventListener('DOMContentLoaded', () => {
         // ==========================================
         // Modal Logic (General)
         // ==========================================
-        const registerModal = document.getElementById('register-modal');
-        const openModalBtn = document.getElementById('open-register-modal');
-        const closeModalBtn = document.getElementById('close-register-modal');
+        const $registerModal = $('#register-modal');
+        const $openModalBtn = $('#open-register-modal');
+        const $closeModalBtn = $('#close-register-modal');
 
-        if (registerModal && openModalBtn) {
-            openModalBtn.addEventListener('click', () => {
-                registerModal.style.display = 'flex';
-                registerModal.classList.add('active');
-                document.body.style.overflow = 'hidden'; // Prevent scroll
+        if ($registerModal.length && $openModalBtn.length) {
+            $openModalBtn.on('click', () => {
+                $registerModal.css('display', 'flex').addClass('active');
+                $('body').css('overflow', 'hidden'); // Prevent scroll
             });
 
             const closeModal = () => {
-                registerModal.style.display = 'none';
-                registerModal.classList.remove('active');
-                document.body.style.overflow = '';
+                $registerModal.hide().removeClass('active');
+                $('body').css('overflow', '');
             };
 
-            if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+            if ($closeModalBtn.length) $closeModalBtn.on('click', closeModal);
 
             // Close on click outside
-            registerModal.addEventListener('click', (e) => {
-                if (e.target === registerModal) closeModal();
+            $registerModal.on('click', (e) => {
+                if (e.target === $registerModal[0]) closeModal();
             });
 
             // Form Submit (Mock)
-            const registerForm = document.getElementById('moderator-register-form');
-            if (registerForm) {
-                registerForm.addEventListener('submit', (e) => {
+            const $registerForm = $('#moderator-register-form');
+            if ($registerForm.length) {
+                $registerForm.on('submit', (e) => {
                     e.preventDefault();
                     alert('Moderator registered successfully!');
                     closeModal();
                 });
             }
         }
-
-        // ==========================================
         // Track Parcel Logic
         // ==========================================
-        // Track Parcel Logic
-        // ==========================================
-        const trackTable = document.getElementById('track-parcel-table');
+        const $trackTable = $('#track-parcel-table');
         const trackData = [
             { date: '2026-04-21', code: 'TRK5821A9', name: 'Rahim Uddin', cod: 1200, status: 'Active', charge: 75, rider: 'Delivered' },
             { date: '2026-04-21', code: 'TRK5821A9', name: 'Nusrat Jahan', cod: 1300, status: 'Inactive', charge: 80, rider: 'Delivered' },
@@ -877,30 +964,30 @@ document.addEventListener('DOMContentLoaded', () => {
             { date: '2026-04-24', code: 'TRK5821G7', name: 'Kamrul Islam', cod: 1200, status: 'Active', charge: 75, rider: 'Delivered' }
         ];
 
-        if (trackTable) {
+        if ($trackTable.length) {
             let filteredTrackData = [...trackData];
             let currentTrackPage = 1;
             const trackRowsPerPage = 8;
 
             const renderTrackTable = () => {
-                const tbody = trackTable.querySelector('tbody');
-                if (!tbody) return;
-                tbody.innerHTML = '';
+                const $tbody = $trackTable.find('tbody');
+                if (!$tbody.length) return;
+                $tbody.empty();
 
                 const start = (currentTrackPage - 1) * trackRowsPerPage;
                 const end = start + trackRowsPerPage;
                 const paginatedData = filteredTrackData.slice(start, end);
 
-                paginatedData.forEach((item, index) => {
-                    const tr = document.createElement('tr');
-                    if (index < paginatedData.length - 1) tr.className = 'border-b border-[#F1F5F9]';
+                $.each(paginatedData, function(index, item) {
+                    const $tr = $('<tr></tr>');
+                    if (index < paginatedData.length - 1) $tr.addClass('border-b border-[#F1F5F9]');
 
                     const statusClass = item.status === 'Active' ? 'bg-[#E8F5E9] text-[#2E7D32]' : 'bg-[#FFF3E0] text-[#EF6C00]';
 
                     // Format date for display
                     const displayDate = new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-                    tr.innerHTML = `
+                    $tr.html(`
                         <td class="px-6 py-6 text-[#64748B] font-medium text-sm">${displayDate}</td>
                         <td class="px-6 py-6 text-[#64748B] font-medium text-sm">${item.code}</td>
                         <td class="px-6 py-6 text-[#1E293B] font-bold text-sm">${item.name}</td>
@@ -911,56 +998,56 @@ document.addEventListener('DOMContentLoaded', () => {
                         <td class="px-6 py-6">
                             <a href="#" class="text-[#003EB7] font-bold text-sm underline hover:text-[#002D87] transition-all">Track</a>
                         </td>
-                    `;
-                    tbody.appendChild(tr);
+                    `);
+                    $tbody.append($tr);
                 });
 
                 // Update Info
-                const info = document.getElementById('track-pagination-info');
-                if (info) {
-                    info.innerHTML = `Showing <span class="font-medium">${start + 1}</span> to <span class="font-medium">${Math.min(end, filteredTrackData.length)}</span> of <span class="font-medium">${filteredTrackData.length}</span> entries`;
+                const $info = $('#track-pagination-info');
+                if ($info.length) {
+                    $info.html(`Showing <span class="font-medium">${start + 1}</span> to <span class="font-medium">${Math.min(end, filteredTrackData.length)}</span> of <span class="font-medium">${filteredTrackData.length}</span> entries`);
                 }
 
                 renderTrackPagination();
             };
 
             const renderTrackPagination = () => {
-                const container = document.getElementById('track-pagination-container');
-                if (!container) return;
-                container.innerHTML = '';
+                const $container = $('#track-pagination-container');
+                if (!$container.length) return;
+                $container.empty();
 
                 const totalPages = Math.ceil(filteredTrackData.length / trackRowsPerPage);
                 if (totalPages <= 1) return;
 
                 // Prev
-                const prevBtn = document.createElement('button');
-                prevBtn.className = `pagination-btn ${currentTrackPage === 1 ? 'disabled' : ''}`;
-                prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
-                prevBtn.onclick = () => { if (currentTrackPage > 1) { currentTrackPage--; renderTrackTable(); } };
-                container.appendChild(prevBtn);
+                const $prevBtn = $('<button></button>');
+                $prevBtn.addClass(`pagination-btn ${currentTrackPage === 1 ? 'disabled' : ''}`);
+                $prevBtn.html('<i class="fas fa-chevron-left"></i>');
+                $prevBtn.on('click', () => { if (currentTrackPage > 1) { currentTrackPage--; renderTrackTable(); } });
+                $container.append($prevBtn);
 
                 // Pages
                 for (let i = 1; i <= totalPages; i++) {
-                    const btn = document.createElement('button');
-                    btn.className = `pagination-btn ${currentTrackPage === i ? 'active' : ''}`;
-                    btn.innerText = i;
-                    btn.onclick = () => { currentTrackPage = i; renderTrackTable(); };
-                    container.appendChild(btn);
+                    const $btn = $('<button></button>');
+                    $btn.addClass(`pagination-btn ${currentTrackPage === i ? 'active' : ''}`);
+                    $btn.text(i);
+                    $btn.on('click', () => { currentTrackPage = i; renderTrackTable(); });
+                    $container.append($btn);
                 }
 
                 // Next
-                const nextBtn = document.createElement('button');
-                nextBtn.className = `pagination-btn ${currentTrackPage === totalPages ? 'disabled' : ''}`;
-                nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
-                nextBtn.onclick = () => { if (currentTrackPage < totalPages) { currentTrackPage++; renderTrackTable(); } };
-                container.appendChild(nextBtn);
+                const $nextBtn = $('<button></button>');
+                $nextBtn.addClass(`pagination-btn ${currentTrackPage === totalPages ? 'disabled' : ''}`);
+                $nextBtn.html('<i class="fas fa-chevron-right"></i>');
+                $nextBtn.on('click', () => { if (currentTrackPage < totalPages) { currentTrackPage++; renderTrackTable(); } });
+                $container.append($nextBtn);
             };
 
             // Search Logic
-            const searchInput = document.getElementById('track-search-input');
-            if (searchInput) {
-                searchInput.addEventListener('input', (e) => {
-                    const term = e.target.value.toLowerCase();
+            const $searchInput = $('#track-search-input');
+            if ($searchInput.length) {
+                $searchInput.on('input', (e) => {
+                    const term = $(e.target).val().toLowerCase();
                     filteredTrackData = trackData.filter(item =>
                         item.code.toLowerCase().includes(term) ||
                         item.name.toLowerCase().includes(term)
@@ -976,55 +1063,55 @@ document.addEventListener('DOMContentLoaded', () => {
         // ==========================================
         // Pick Date Modal Logic
         // ==========================================
-        const dateModal = document.getElementById('date-modal');
-        const openDateModalBtn = document.getElementById('open-date-modal');
-        const closeDateModalBtn = document.getElementById('close-date-modal');
-        const cancelDateModalBtn = document.getElementById('cancel-date-modal');
-        const dateTimeForm = document.getElementById('date-time-form');
+        const $dateModal = $('#date-modal');
+        const $openDateModalBtn = $('#open-date-modal');
+        const $closeDateModalBtn = $('#close-date-modal');
+        const $cancelDateModalBtn = $('#cancel-date-modal');
+        const $dateTimeForm = $('#date-time-form');
 
-        if (dateModal && openDateModalBtn) {
+        if ($dateModal.length && $openDateModalBtn.length) {
             const openModal = () => {
-                dateModal.style.display = 'flex';
-                setTimeout(() => dateModal.classList.add('active'), 10);
-                document.body.style.overflow = 'hidden';
+                $dateModal.css('display', 'flex');
+                setTimeout(() => $dateModal.addClass('active'), 10);
+                $('body').css('overflow', 'hidden');
 
                 const now = new Date();
                 const today = now.toISOString().split('T')[0];
                 const startTime = "00:00";
                 const endTime = now.toTimeString().split(' ')[0].substring(0, 5);
 
-                document.getElementById('selected-from-date').value = today;
-                document.getElementById('selected-from-time').value = startTime;
-                document.getElementById('selected-to-date').value = today;
-                document.getElementById('selected-to-time').value = endTime;
+                $('#selected-from-date').val(today);
+                $('#selected-from-time').val(startTime);
+                $('#selected-to-date').val(today);
+                $('#selected-to-time').val(endTime);
             };
 
             const closeModal = () => {
-                dateModal.classList.remove('active');
+                $dateModal.removeClass('active');
                 setTimeout(() => {
-                    dateModal.style.display = 'none';
+                    $dateModal.hide();
                 }, 300);
-                document.body.style.overflow = '';
+                $('body').css('overflow', '');
             };
 
-            openDateModalBtn.addEventListener('click', openModal);
-            if (closeDateModalBtn) closeDateModalBtn.addEventListener('click', closeModal);
-            if (cancelDateModalBtn) cancelDateModalBtn.addEventListener('click', closeModal);
+            $openDateModalBtn.on('click', openModal);
+            if ($closeDateModalBtn.length) $closeDateModalBtn.on('click', closeModal);
+            if ($cancelDateModalBtn.length) $cancelDateModalBtn.on('click', closeModal);
 
             // Close on click outside
-            dateModal.addEventListener('click', (e) => {
-                if (e.target === dateModal) closeModal();
+            $dateModal.on('click', (e) => {
+                if (e.target === $dateModal[0]) closeModal();
             });
 
             // Form Submit
-            if (dateTimeForm) {
-                dateTimeForm.addEventListener('submit', (e) => {
+            if ($dateTimeForm.length) {
+                $dateTimeForm.on('submit', (e) => {
                     e.preventDefault();
 
-                    const fromDateStr = document.getElementById('selected-from-date').value;
-                    const fromTimeStr = document.getElementById('selected-from-time').value;
-                    const toDateStr = document.getElementById('selected-to-date').value;
-                    const toTimeStr = document.getElementById('selected-to-time').value;
+                    const fromDateStr = $('#selected-from-date').val();
+                    const fromTimeStr = $('#selected-from-time').val();
+                    const toDateStr = $('#selected-to-date').val();
+                    const toTimeStr = $('#selected-to-time').val();
 
                     const fromDT = new Date(`${fromDateStr}T${fromTimeStr}`);
                     const toDT = new Date(`${toDateStr}T${toTimeStr}`);
@@ -1036,35 +1123,33 @@ document.addEventListener('DOMContentLoaded', () => {
                     };
 
                     // Update display labels
-                    document.getElementById('display-from-date').innerText = formatDT(fromDT);
-                    document.getElementById('display-to-date').innerText = formatDT(toDT);
+                    $('#display-from-date').text(formatDT(fromDT));
+                    $('#display-to-date').text(formatDT(toDT));
 
                     // Switch views
-                    document.getElementById('track-summary-view').style.display = 'none';
-                    document.getElementById('track-filtered-view').style.display = 'block';
+                    $('#track-summary-view').hide();
+                    $('#track-filtered-view').show();
 
                     // FILTER THE DATA DYNAMICALLY
                     const filteredData = trackData.filter(item => {
                         const itemDT = new Date(item.date);
-                        // For this demo, we'll just compare dates since time isn't fully supported in trackData yet
-                        // but we treat the range as inclusive
                         return itemDT >= new Date(fromDateStr) && itemDT <= new Date(toDateStr);
                     });
 
                     // Populate Table
-                    const filteredTbody = document.querySelector('#filtered-track-table tbody');
-                    filteredTbody.innerHTML = '';
+                    const $filteredTbody = $('#filtered-track-table tbody');
+                    $filteredTbody.empty();
 
                     let totalCOD = 0;
 
-                    filteredData.forEach((item, index) => {
-                        const tr = document.createElement('tr');
-                        if (index < filteredData.length - 1) tr.className = 'border-b border-[#F1F5F9]';
+                    $.each(filteredData, function(index, item) {
+                        const $tr = $('<tr></tr>');
+                        if (index < filteredData.length - 1) $tr.addClass('border-b border-[#F1F5F9]');
 
                         const displayDate = new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
                         totalCOD += item.cod;
 
-                        tr.innerHTML = `
+                        $tr.html(`
                             <td class="px-6 py-6 text-[#64748B] font-medium text-sm">${displayDate}</td>
                             <td class="px-6 py-6 text-[#64748B] font-medium text-sm">${item.code}</td>
                             <td class="px-6 py-6 text-[#1E293B] font-bold text-sm">${item.name}</td>
@@ -1076,37 +1161,33 @@ document.addEventListener('DOMContentLoaded', () => {
                             <td class="px-6 py-6 text-center">
                                 <a href="#" class="text-[#003EB7] font-bold text-sm underline hover:text-[#002D87] transition-all">Track</a>
                             </td>
-                        `;
-                        filteredTbody.appendChild(tr);
+                        `);
+                        $filteredTbody.append($tr);
                     });
 
                     // Update stats
-                    document.getElementById('total-parcels-count').innerText = filteredData.length;
-                    document.getElementById('total-cod-amount').innerText = `${totalCOD} TK`;
+                    $('#total-parcels-count').text(filteredData.length);
+                    $('#total-cod-amount').text(`${totalCOD} TK`);
 
                     closeModal();
                 });
             }
 
-
-
-
             // Back to summary logic
-            const backBtn = document.getElementById('back-to-summary');
-            if (backBtn) {
-                backBtn.addEventListener('click', () => {
-                    document.getElementById('track-filtered-view').style.display = 'none';
-                    document.getElementById('track-summary-view').style.display = 'block';
+            const $backBtn = $('#back-to-summary');
+            if ($backBtn.length) {
+                $backBtn.on('click', () => {
+                    $('#track-filtered-view').hide();
+                    $('#track-summary-view').show();
                 });
             }
         }
-    });
 
     // ==========================================
     // Cancellation Request Page Logic
     // ==========================================
-    const cancellationTable = document.querySelector('.cancellation-table');
-    if (cancellationTable) {
+    const $cancellationTable = $('.cancellation-table');
+    if ($cancellationTable.length) {
         const cancellationData = [];
         // First few rows match the image exactly
         for (let i = 1; i <= 4; i++) {
@@ -1138,17 +1219,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const cancelRowsPerPage = 10;
 
         const renderCancellationTable = () => {
-            const tbody = document.getElementById('cancellation-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = '';
+            const $tbody = $('#cancellation-table-body');
+            if (!$tbody.length) return;
+            $tbody.empty();
 
             const start = (currentCancelPage - 1) * cancelRowsPerPage;
             const end = start + cancelRowsPerPage;
             const paginatedData = cancellationData.slice(start, end);
 
-            paginatedData.forEach(item => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
+            $.each(paginatedData, function(index, item) {
+                const $tr = $('<tr></tr>');
+                $tr.html(`
                     <td class="text-[#64748B] font-medium">${item.date}</td>
                     <td class="font-bold text-[#111827]">${item.id}</td>
                     <td class="text-[#1E293B] font-bold text-sm">${item.name}</td>
@@ -1160,67 +1241,65 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td class="text-center">
                         <button class="btn-action-accept">${item.action}</button>
                     </td>
-                `;
-                tbody.appendChild(tr);
+                `);
+                $tbody.append($tr);
             });
 
             // Update Info
-            const info = document.getElementById('cancellation-pagination-info');
-            if (info) {
-                info.innerHTML = `Showing <span class="font-bold text-[#111827]">${start + 1}</span> to <span class="font-bold text-[#111827]">${Math.min(end, cancellationData.length)}</span> of <span class="font-bold text-[#111827]">${cancellationData.length}</span> entries`;
+            const $info = $('#cancellation-pagination-info');
+            if ($info.length) {
+                $info.html(`Showing <span class="font-bold text-[#111827]">${start + 1}</span> to <span class="font-bold text-[#111827]">${Math.min(end, cancellationData.length)}</span> of <span class="font-bold text-[#111827]">${cancellationData.length}</span> entries`);
             }
 
             renderCancellationPagination();
         };
 
         const renderCancellationPagination = () => {
-            const container = document.getElementById('cancellation-pagination-container');
-            if (!container) return;
-            container.innerHTML = '';
+            const $container = $('#cancellation-pagination-container');
+            if (!$container.length) return;
+            $container.empty();
 
             const totalPages = Math.ceil(cancellationData.length / cancelRowsPerPage);
             if (totalPages <= 1) return;
 
             // Previous Button
-            const prevBtn = document.createElement('button');
-            prevBtn.className = `pagination-btn ${currentCancelPage === 1 ? 'disabled' : ''}`;
-            prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
-            prevBtn.onclick = () => { if (currentCancelPage > 1) { currentCancelPage--; renderCancellationTable(); } };
-            container.appendChild(prevBtn);
+            const $prevBtn = $('<button></button>');
+            $prevBtn.addClass(`pagination-btn ${currentCancelPage === 1 ? 'disabled' : ''}`);
+            $prevBtn.html('<i class="fas fa-chevron-left"></i>');
+            $prevBtn.on('click', () => { if (currentCancelPage > 1) { currentCancelPage--; renderCancellationTable(); } });
+            $container.append($prevBtn);
 
             // Sliding Window Pagination (1 2 ... Last)
             const range = 1;
             for (let i = 1; i <= totalPages; i++) {
                 if (i === 1 || i === totalPages || (i >= currentCancelPage - range && i <= currentCancelPage + range)) {
-                    const pageBtn = document.createElement('button');
-                    pageBtn.className = `pagination-btn ${currentCancelPage === i ? 'active' : ''}`;
-                    pageBtn.innerText = i;
-                    pageBtn.onclick = () => { currentCancelPage = i; renderCancellationTable(); };
-                    container.appendChild(pageBtn);
+                    const $pageBtn = $('<button></button>');
+                    $pageBtn.addClass(`pagination-btn ${currentCancelPage === i ? 'active' : ''}`);
+                    $pageBtn.text(i);
+                    $pageBtn.on('click', () => { currentCancelPage = i; renderCancellationTable(); });
+                    $container.append($pageBtn);
                 } else if (i === currentCancelPage - range - 1 || i === currentCancelPage + range + 1) {
-                    const dots = document.createElement('span');
-                    dots.className = 'px-2 self-center text-[#94A3B8]';
-                    dots.innerText = '...';
-                    container.appendChild(dots);
+                    const $dots = $('<span></span>');
+                    $dots.addClass('px-2 self-center text-[#94A3B8]');
+                    $dots.text('...');
+                    $container.append($dots);
                 }
             }
 
             // Next Button
-            const nextBtn = document.createElement('button');
-            nextBtn.className = `pagination-btn ${currentCancelPage === totalPages ? 'disabled' : ''}`;
-            nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
-            nextBtn.onclick = () => { if (currentCancelPage < totalPages) { currentCancelPage++; renderCancellationTable(); } };
-            container.appendChild(nextBtn);
+            const $nextBtn = $('<button></button>');
+            $nextBtn.addClass(`pagination-btn ${currentCancelPage === totalPages ? 'disabled' : ''}`);
+            $nextBtn.html('<i class="fas fa-chevron-right"></i>');
+            $nextBtn.on('click', () => { if (currentCancelPage < totalPages) { currentCancelPage++; renderCancellationTable(); } });
+            $container.append($nextBtn);
         };
 
         // Filter switching
-        document.querySelectorAll('.cancellation-filter-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.cancellation-filter-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                currentCancelPage = 1;
-                renderCancellationTable();
-            });
+        $('.cancellation-filter-tab').on('click', function () {
+            $('.cancellation-filter-tab').removeClass('active');
+            $(this).addClass('active');
+            currentCancelPage = 1;
+            renderCancellationTable();
         });
 
         renderCancellationTable();
@@ -1285,7 +1364,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             
             // Trigger reflow
-            if ($editCard.length) $editCard[0].offsetHeight;
+            // Trigger reflow using jQuery
+            $editCard.height();
             
             $editCard.css({
                 'transition': 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -1314,7 +1394,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'transform': 'translateY(-10px)'
             });
             
-            if ($mainCard.length) $mainCard[0].offsetHeight;
+            // Trigger reflow using jQuery
+            $mainCard.height();
             
             $mainCard.css({
                 'opacity': '1',
@@ -1322,6 +1403,145 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }, 300);
     });
+
+    // ==========================================
+    // My Orders Page Logic
+    // ==========================================
+    const $myOrderTableBody = $('#my-order-table-body');
+    if ($myOrderTableBody.length) {
+        const myOrdersData = [];
+        const statuses = ['Delivered', 'Pending', 'Cancelled'];
+        const badges = {
+            'Delivered': 'bg-[#DCFCE7] text-[#16A34A]',
+            'Pending': 'bg-[#FFEDD5] text-[#EA580C]',
+            'Cancelled': 'bg-[#FEE2E2] text-[#EF4444]'
+        };
+        const merchants = ['ShopEase', 'QuickBuy', 'BD Mart', 'EasyShop', 'TrendyBD'];
+        const names = ['Rahim Uddin', 'Karim Hasan', 'Nusrat Jahan', 'Tanvir Ahmed', 'Imran Hossain'];
+        const addresses = ['Dhaka, Bangladesh', 'Chittagong', 'Sylhet, Bangladesh', 'Khulna, Bangladesh', 'Rajshahi'];
+
+        // Generate 45 dummy orders
+        for (let i = 1; i <= 45; i++) {
+            const status = statuses[Math.floor(Math.random() * statuses.length)];
+            myOrdersData.push({
+                sl: i.toString().padStart(2, '0'),
+                date: `Apr ${Math.floor(Math.random() * 30) + 1}, 2026`,
+                time: `${Math.floor(Math.random() * 59) + 1} min ago`,
+                code: `TRK5821${Math.random().toString(36).substring(2, 4).toUpperCase()}`,
+                name: names[Math.floor(Math.random() * names.length)],
+                address: addresses[Math.floor(Math.random() * addresses.length)],
+                cod: `${Math.floor(Math.random() * 1500) + 500} $`,
+                merchant: merchants[Math.floor(Math.random() * merchants.length)],
+                status: status,
+                badgeClass: badges[status]
+            });
+        }
+
+        // Override the first 4 to match the static design perfectly
+        myOrdersData[0] = { sl: '01', date: 'Apr 21, 2026', time: '30 min ago', code: 'TRK5821A9', name: 'Rahim Uddin', address: 'Dhaka, Bangladesh', cod: '1200 $', merchant: 'ShopEase', status: 'Delivered', badgeClass: 'bg-[#DCFCE7] text-[#16A34A]' };
+        myOrdersData[1] = { sl: '02', date: 'Apr 21, 2026', time: '30 min ago', code: 'TRK5821B1', name: 'Karim Hasan', address: 'Chittagong', cod: '850 $', merchant: 'QuickBuy', status: 'Pending', badgeClass: 'bg-[#FFEDD5] text-[#EA580C]' };
+        myOrdersData[2] = { sl: '03', date: 'Apr 21, 2026', time: '30 min ago', code: 'TRK5821C3', name: 'Nusrat Jahan', address: 'Sylhet, Bangladesh', cod: '1000 $', merchant: 'BD Mart', status: 'Delivered', badgeClass: 'bg-[#DCFCE7] text-[#16A34A]' };
+        myOrdersData[3] = { sl: '04', date: 'Apr 21, 2026', time: '30 min ago', code: 'TRK5821D7', name: 'Tanvir Ahmed', address: 'Khulna, Bangladesh', cod: '1500 $', merchant: 'EasyShop', status: 'Cancelled', badgeClass: 'bg-[#FEE2E2] text-[#EF4444]' };
+
+        let currentOrderPage = 1;
+        const ordersPerPage = 15;
+
+        const renderMyOrdersTable = () => {
+            $myOrderTableBody.empty();
+            
+            const start = (currentOrderPage - 1) * ordersPerPage;
+            const end = start + ordersPerPage;
+            const paginatedData = myOrdersData.slice(start, end);
+
+            $.each(paginatedData, function(index, item) {
+                const rowHtml = `
+                    <tr class="border-b border-[#F1F5F9] last:border-none hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-5 text-[14px] font-medium text-[#64748B]">${item.sl}</td>
+                        <td class="px-6 py-5">
+                            <div class="text-[14px] font-medium text-[#64748B]">${item.date}</div>
+                            <div class="text-[13px] text-[#94A3B8] mt-1">${item.time}</div>
+                        </td>
+                        <td class="px-6 py-5 text-[14px] font-medium text-[#64748B]">${item.code}</td>
+                        <td class="px-6 py-5 text-[14px] font-medium text-[#64748B]">${item.name}</td>
+                        <td class="px-6 py-5 text-[14px] font-medium text-[#64748B]">${item.address}</td>
+                        <td class="px-6 py-5 text-[14px] font-medium text-[#475569]">${item.cod}</td>
+                        <td class="px-6 py-5 text-[14px] font-medium text-[#64748B]">${item.merchant}</td>
+                        <td class="px-6 py-5 text-center">
+                            <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full text-[13px] font-medium ${item.badgeClass}">${item.status}</span>
+                        </td>
+                        <td class="px-6 py-5 text-center">
+                            <a href="#" class="track-btn text-[14px] font-medium text-[#2563EB] hover:text-[#1D4ED8] underline decoration-1 underline-offset-2">Track</a>
+                        </td>
+                    </tr>
+                `;
+                $myOrderTableBody.append(rowHtml);
+            });
+
+            // Update Info
+            const $info = $('#my-order-pagination-info');
+            if ($info.length) {
+                $info.html(`Showing <span class="font-medium text-[#475569]">${start + 1}</span> to <span class="font-medium text-[#475569]">${Math.min(end, myOrdersData.length)}</span> of <span class="font-medium text-[#475569]">${myOrdersData.length}</span> entries`);
+            }
+
+            renderMyOrdersPagination();
+        };
+
+        const renderMyOrdersPagination = () => {
+            const $container = $('#my-order-pagination-container');
+            if (!$container.length) return;
+            $container.empty();
+
+            const totalPages = Math.ceil(myOrdersData.length / ordersPerPage);
+            if (totalPages <= 1) return;
+
+            // Prev Button
+            const $prevBtn = $('<button></button>');
+            $prevBtn.addClass(`pagination-btn ${currentOrderPage === 1 ? 'disabled' : ''}`);
+            $prevBtn.html('<i class="fas fa-chevron-left"></i>');
+            $prevBtn.on('click', () => { if (currentOrderPage > 1) { currentOrderPage--; renderMyOrdersTable(); } });
+            $container.append($prevBtn);
+
+            // Pages
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentOrderPage - 1 && i <= currentOrderPage + 1)) {
+                    const $btn = $('<button></button>');
+                    $btn.addClass(`pagination-btn ${currentOrderPage === i ? 'active' : ''}`);
+                    $btn.text(i);
+                    $btn.on('click', () => { currentOrderPage = i; renderMyOrdersTable(); });
+                    $container.append($btn);
+                } else if (i === currentOrderPage - 2 || i === currentOrderPage + 2) {
+                    const $dots = $('<span></span>');
+                    $dots.addClass('px-2 self-center text-gray-400');
+                    $dots.text('...');
+                    $container.append($dots);
+                }
+            }
+
+            // Next Button
+            const $nextBtn = $('<button></button>');
+            $nextBtn.addClass(`pagination-btn ${currentOrderPage === totalPages ? 'disabled' : ''}`);
+            $nextBtn.html('<i class="fas fa-chevron-right"></i>');
+            $nextBtn.on('click', () => { if (currentOrderPage < totalPages) { currentOrderPage++; renderMyOrdersTable(); } });
+            $container.append($nextBtn);
+        };
+
+        renderMyOrdersTable();
+
+        // Track View Toggle Logic
+        $myOrderTableBody.on('click', '.track-btn', function(e) {
+            e.preventDefault();
+            $('#my-orders-list-view').hide();
+            $('#my-orders-track-view').show();
+            // Scroll to top of the dashboard
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        $('#btn-back-to-orders').on('click', function(e) {
+            e.preventDefault();
+            $('#my-orders-track-view').hide();
+            $('#my-orders-list-view').show();
+        });
+    }
 });
 
 

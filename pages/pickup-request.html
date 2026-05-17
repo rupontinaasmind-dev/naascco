@@ -260,67 +260,69 @@
                     </div>
 
                     <!-- cards -->
-                    <div class="pickup-stats-grid">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
                         <!-- Regular -->
-                        <div class="pickup-stat-card">
-                            <div class="pickup-stat-icon-box">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path
-                                        d="M21 7.5V16.5C21 18.9853 18.9853 21 16.5 21H7.5C5.01472 21 3 18.9853 3 16.5V7.5C3 5.01472 5.01472 3 7.5 3H16.5C18.9853 3 21 5.01472 21 7.5Z"
-                                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                    <path d="M3 8H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                    <path d="M8 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                    <path d="M16 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                    <path d="M7 13H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                </svg>
+                        <div class="bg-white rounded-[20px] p-5 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] border border-[#F1F5F9] flex flex-col justify-between h-[140px] cursor-pointer hover:shadow-md transition-all group">
+                            <div class="flex justify-between items-start w-full">
+                                <div class="w-11 h-11 rounded-[12px] bg-[#F8FAFC] flex items-center justify-center text-[#003EB7] text-[18px]">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div class="w-7 h-7 rounded-full bg-[#F8FAFC] flex items-center justify-center text-[#003EB7] group-hover:bg-[#003EB7] group-hover:text-white transition-colors">
+                                    <i class="fas fa-arrow-right -rotate-45 text-[11px]"></i>
+                                </div>
                             </div>
-                            <div class="pickup-stat-arrow">
-                                <i class="fas fa-arrow-up-right-from-square"></i>
+                            <div class="mt-auto">
+                                <div class="text-[22px] font-bold text-[#1E293B] leading-none mb-1.5">24h</div>
+                                <div class="text-[13px] font-medium text-[#64748B]">Regular</div>
                             </div>
-                            <span class="pickup-stat-value">24h</span>
-                            <span class="pickup-stat-label">Regular</span>
                         </div>
 
                         <!-- Express -->
-                        <div class="pickup-stat-card">
-                            <div class="pickup-stat-icon-box">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M22 2L11 13" stroke="currentColor" stroke-width="1.5"
-                                        stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="1.5"
-                                        stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
+                        <div class="bg-white rounded-[20px] p-5 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] border border-[#F1F5F9] flex flex-col justify-between h-[140px] cursor-pointer hover:shadow-md transition-all group">
+                            <div class="flex justify-between items-start w-full">
+                                <div class="w-11 h-11 rounded-[12px] bg-[#F8FAFC] flex items-center justify-center text-[#003EB7] text-[18px]">
+                                    <i class="fas fa-paper-plane"></i>
+                                </div>
+                                <div class="w-7 h-7 rounded-full bg-[#F8FAFC] flex items-center justify-center text-[#003EB7] group-hover:bg-[#003EB7] group-hover:text-white transition-colors">
+                                    <i class="fas fa-arrow-right -rotate-45 text-[11px]"></i>
+                                </div>
                             </div>
-                            <div class="pickup-stat-arrow">
-                                <i class="fas fa-arrow-up-right-from-square"></i>
+                            <div class="mt-auto">
+                                <div class="text-[22px] font-bold text-[#1E293B] leading-none mb-1.5">8h</div>
+                                <div class="text-[13px] font-medium text-[#64748B]">Express</div>
                             </div>
-                            <span class="pickup-stat-value">8h</span>
-                            <span class="pickup-stat-label">Express</span>
                         </div>
 
                         <!-- Multiple Pickup -->
-                        <div class="pickup-stat-card">
-                            <div class="pickup-stat-icon-box">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path
-                                        d="M1 3H15V17H1M1 9H15M5 3V17M11 3V17M15 8H20L23 12V17H15M17 17C17 18.6569 18.3431 20 20 20C21.6569 20 23 18.6569 23 17M1 17C1 18.6569 2.34315 20 4 20C5.65685 20 7 18.6569 7 17"
-                                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                </svg>
+                        <div class="bg-white rounded-[20px] p-5 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] border border-[#F1F5F9] flex flex-col justify-between h-[140px] cursor-pointer hover:shadow-md transition-all group">
+                            <div class="flex justify-between items-start w-full">
+                                <div class="w-11 h-11 rounded-[12px] bg-[#F8FAFC] flex items-center justify-center text-[#003EB7] text-[18px]">
+                                    <i class="fas fa-truck-pickup"></i>
+                                </div>
+                                <div class="w-7 h-7 rounded-full bg-[#F8FAFC] flex items-center justify-center text-[#003EB7] group-hover:bg-[#003EB7] group-hover:text-white transition-colors">
+                                    <i class="fas fa-arrow-right -rotate-45 text-[11px]"></i>
+                                </div>
                             </div>
-                            <div class="pickup-stat-arrow">
-                                <i class="fas fa-arrow-up-right-from-square"></i>
+                            <div class="mt-auto">
+                                <div class="text-[22px] font-bold text-[#1E293B] leading-none mb-1.5">24h</div>
+                                <div class="text-[13px] font-medium text-[#64748B]">Multiple Pickup</div>
                             </div>
-                            <span class="pickup-stat-value">24h</span>
-                            <span class="pickup-stat-label">Multiple Pickup</span>
+                        </div>
+
+                        <!-- Pick N Drop -->
+                        <div class="bg-white rounded-[20px] p-5 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] border border-[#F1F5F9] flex flex-col justify-between h-[140px] cursor-pointer hover:shadow-md transition-all group">
+                            <div class="flex justify-between items-start w-full">
+                                <div class="w-11 h-11 rounded-[12px] bg-[#F8FAFC] flex items-center justify-center text-[#003EB7] text-[18px]">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="w-7 h-7 rounded-full bg-[#F8FAFC] flex items-center justify-center text-[#003EB7] group-hover:bg-[#003EB7] group-hover:text-white transition-colors">
+                                    <i class="fas fa-arrow-right -rotate-45 text-[11px]"></i>
+                                </div>
+                            </div>
+                            <div class="mt-auto">
+                                <div class="text-[22px] font-bold text-[#1E293B] leading-none mb-1.5">24h</div>
+                                <div class="text-[13px] font-medium text-[#64748B]">Pick N Drop</div>
+                            </div>
                         </div>
                     </div>
 
